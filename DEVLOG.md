@@ -38,3 +38,8 @@
 ## 1.3.2 (2026-12-03)
 - apod.nasa.gov now redirects every page (dated ones too) to science.nasa.gov/apod/, so 1.3.1's fallback found nothing to read. The fallback now reads the new site: today from `/apod/`, other days from their image-article pages, found through the archive page (the latest 15 days) and each page's links to the days around it, walking back a day at a time (up to 45). Picture from the page's media block, asked for at 1024 pixels; title, explanation, date and credit from the page.
 - Tested against science.nasa.gov's real APOD and archive pages for 3 December 2026 (title, date, credit, explanation, picture address, links to 15 days), and a YouTube day in the same layout. Not yet live.
+
+## 1.3.3 (2026-12-03)
+- Live test from the C64: today's APOD, its text and the ISS position worked through Heroku, but stepping back a day gave a 502: a day's own page puts the title in <h1> (not <h2> as on /apod/) and labels the date "Date:". Both forms are read now.
+- The reason for a failed APOD request is written to the log.
+- Tested against science.nasa.gov's real pages for 3 December (/apod/) and 2 December (its own page, which also links to the days before and after).

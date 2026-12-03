@@ -122,6 +122,7 @@ func (a *apodService) ServeHTTP(w http.ResponseWriter, r *http.Request) (int, st
 	date := apodDate(r.URL.Query())
 	e, err := a.get(date)
 	if err != nil {
+		log.Printf("apod %s: %v", date, err)
 		http.Error(w, "apod: "+err.Error(), http.StatusBadGateway)
 		return http.StatusBadGateway, r.URL.Path + " " + date
 	}

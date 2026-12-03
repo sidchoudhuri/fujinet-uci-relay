@@ -29,9 +29,9 @@ var (
 	reImg      = regexp.MustCompile(`(?is)<img[^>]+src\s*=\s*"([^"]+)"`)
 	reIframe   = regexp.MustCompile(`(?is)<iframe[^>]+src\s*=\s*"([^"]+)"`)
 	reYouTube  = regexp.MustCompile(`youtube(?:-nocookie)?\.com/embed/([A-Za-z0-9_-]{6,})`)
-	reH2       = regexp.MustCompile(`(?is)<h2[^>]*>(.*?)</h2>`)
+	reTitle    = regexp.MustCompile(`(?is)<h([12])[^>]*>(.*?)</h[12]>`) // h2 on /apod/, h1 on a day's page
 	reExplain  = regexp.MustCompile(`(?is)<strong>\s*explanation:?\s*</strong>(.*?)(?:<br\s*/?>\s*<br\s*/?>|<strong>\s*tomorrow|</p>)`)
-	reMetaDate = regexp.MustCompile(`(?is)<th[^>]*>\s*date\s*</th>\s*<td[^>]*>(.*?)</td>`)
+	reMetaDate = regexp.MustCompile(`(?is)<th[^>]*>\s*date:?\s*</th>\s*<td[^>]*>(.*?)</td>`)
 	reCredit   = regexp.MustCompile(`(?is)<th[^>]*>[^<]*credit[^<]*</th>\s*<td[^>]*>(.*?)</td>`)
 	reArticle  = regexp.MustCompile(`https://science\.nasa\.gov/image-article/apod-([a-z0-9-]+)/`)
 	reSlugYMD  = regexp.MustCompile(`^(\d{4})-([a-z]+)-(\d{1,2})-`)
@@ -198,8 +198,8 @@ func parseAPODPage(doc, date string) (apodJSON, error) {
 	}
 
 	rest := doc[start:]
-	if m := reH2.FindStringSubmatch(rest); m != nil {
-		j.Title = clean(m[1])
+	if m := reTitle.FindStringSubmatch(rest); m != nil {
+		j.Title = clean(m[2])
 	}
 	if m := reExplain.FindStringSubmatch(rest); m != nil {
 		j.Explanation = clean(m[1])
