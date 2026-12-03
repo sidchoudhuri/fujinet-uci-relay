@@ -43,3 +43,7 @@
 - Live test from the C64: today's APOD, its text and the ISS position worked through Heroku, but stepping back a day gave a 502: a day's own page puts the title in <h1> (not <h2> as on /apod/) and labels the date "Date:". Both forms are read now.
 - The reason for a failed APOD request is written to the log.
 - Tested against science.nasa.gov's real pages for 3 December (/apod/) and 2 December (its own page, which also links to the days before and after).
+
+## 1.3.4 (2026-12-03)
+- The APOD picture is fitted into the middle 23 character rows (320x184), leaving the top and bottom rows black, so the C64 can put the title above it and the date and keys below it in sharp hi-res text.
+- Tested with a stand-in for NASA (a generated picture and a video day) from the ISS tracker and APOD program in VICE: title row, picture, key row, and back from the text page and the map.

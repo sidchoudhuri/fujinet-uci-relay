@@ -13,3 +13,4 @@
 - [x] Fall back to APOD's pages on science.nasa.gov when NASA's API is down
 - [x] Test the APOD route live on Heroku and from the C64 (today)
 - [ ] Stepping back through days on the C64 (1.3.3)
+- [x] Leave the top and bottom rows of the APOD picture free for a title and keys (1.3.4)

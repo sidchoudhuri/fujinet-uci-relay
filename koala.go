@@ -33,8 +33,9 @@ func dist(a, b rgb) float64 {
 	return 2*dr*dr + 4*dg*dg + 3*db*db
 }
 
-// Scale to fit 320x200 (keeping the shape), then to 160 wide pixels,
-// centred on black
+// Scale to fit 320x184 (keeping the shape), then to 160 wide pixels,
+// centred on black. The top and bottom character rows stay black: the C64
+// shows a title and the keys there.
 func fitC64(img image.Image) [200][160]rgb {
 	var out [200][160]rgb
 	b := img.Bounds()
@@ -42,9 +43,9 @@ func fitC64(img image.Image) [200][160]rgb {
 	if w < 1 || h < 1 {
 		return out
 	}
-	scale := math.Min(320/w, 200/h)
+	scale := math.Min(320/w, 184/h)
 	dw, dh := w*scale/2, h*scale // in wide pixels
-	ox, oy := (160-dw)/2, (200-dh)/2
+	ox, oy := (160-dw)/2, 8+(184-dh)/2
 
 	for y := 0; y < 200; y++ {
 		for x := 0; x < 160; x++ {

@@ -3,7 +3,9 @@
 //	GET /c64/apod[?date=YYYY-MM-DD][&offset=-1]    the picture (binary, below)
 //	GET /c64/apod/text[?date=...][&offset=...]     title and explanation (text)
 //
-// The picture is converted to multicolour (160x200, Koala layout). The reply:
+// The picture is converted to multicolour (160x200, Koala layout), fitted
+// into the middle 23 character rows: the top and bottom rows are left black
+// for a title and the keys. The reply:
 //
 //	0..9     the date, "YYYY-MM-DD"
 //	10       'i' picture, 'v' video (its thumbnail), '-' nothing to show
