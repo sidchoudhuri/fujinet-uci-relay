@@ -7,3 +7,4 @@
 - The upstream request isn't tied to the client's connection, so a client that half-closes after sending doesn't cancel it.
 - Tested with 5 Card Stud's C64U build in VICE (with a test UCI) through the relay to a stand-in HTTPS server, and refused requests (host not allowed, no full URL).
 - Tested on real hardware: a C64 Ultimate at the public 5 Card Stud tables through the relay on a Mac, 60-170 ms per request.
+- Also tested on an Ultimate 64 Elite II (firmware 3.15a) through the relay.
