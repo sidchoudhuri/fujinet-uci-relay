@@ -4,5 +4,7 @@
 - [x] Test at the public 5 Card Stud tables from a C64 Ultimate
 - [x] Start automatically on a Mac (launch agent)
 - [x] Docker image for a NAS, Raspberry Pi or server
+- [x] Path form for hosts that route by Host (Heroku)
+- [ ] Deploy to Heroku and test from a C64 Ultimate
 - [ ] A shared relay on the internet (FujiNet team?), so no home machine is needed
 - [ ] More FujiNet games and apps as they get C64U builds (Fujitzee next)

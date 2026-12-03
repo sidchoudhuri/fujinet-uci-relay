@@ -21,12 +21,16 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
 )
 
-const version = "1.1.0"
+const version = "1.2.0"
+
+// Path form of a request: /r/https/host/path
+const pathPrefix = "/r/"
 
 // FujiNet game and app servers relayed by default; -allow adds more.
 // An entry matches the host itself and any host under it.
@@ -78,15 +82,12 @@ func (rl *relay) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, msg, code)
 	}
 
-	// The full URL must be in the request line
-	if r.URL.Host == "" {
+	// The target is the full URL in the request line, or in the path
+	u, ok := targetURL(r)
+	if !ok {
 		target = r.URL.String()
-		fail(http.StatusBadRequest, "fujinet-uci-relay: send the full URL in the request line (GET https://host/path HTTP/1.0)")
+		fail(http.StatusBadRequest, "fujinet-uci-relay: send the full URL in the request line (GET https://host/path HTTP/1.0) or in the path (GET /r/https/host/path HTTP/1.0)")
 		return
-	}
-	u := *r.URL
-	if u.Scheme == "" {
-		u.Scheme = "https"
 	}
 	target = u.String()
 
@@ -123,6 +124,11 @@ func (rl *relay) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	for _, h := range hopHeaders {
 		out.Header.Del(h)
 	}
+	for k := range out.Header {
+		if strings.HasPrefix(k, "X-Forwarded-") || k == "Via" || k == "X-Request-Id" || k == "X-Request-Start" {
+			out.Header.Del(k)
+		}
+	}
 	if r.Method == http.MethodPost {
 		out.ContentLength = r.ContentLength
 	}
@@ -145,7 +151,39 @@ func (rl *relay) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	io.Copy(w, resp.Body)
 }
 
+// The URL to fetch. Two forms:
+//
+//	GET https://host/path?query HTTP/1.0     (as to a web proxy)
+//	GET /r/https/host/path?query HTTP/1.0    (for hosting that routes by Host,
+//	                                          such as Heroku)
+func targetURL(r *http.Request) (url.URL, bool) {
+	if r.URL.Host != "" {
+		u := *r.URL
+		if u.Scheme == "" {
+			u.Scheme = "https"
+		}
+		return u, true
+	}
+	rest, ok := strings.CutPrefix(r.URL.Path, pathPrefix)
+	if !ok {
+		return url.URL{}, false
+	}
+	scheme, rest, _ := strings.Cut(rest, "/")
+	host, path, _ := strings.Cut(rest, "/")
+	if (scheme != "http" && scheme != "https") || host == "" {
+		return url.URL{}, false
+	}
+	return url.URL{Scheme: scheme, Host: host, Path: "/" + path, RawQuery: r.URL.RawQuery}, true
+}
+
+// The client's address; behind Heroku's router, the one it forwarded
 func clientIP(r *http.Request) string {
+	if os.Getenv("DYNO") != "" {
+		if f := r.Header.Get("X-Forwarded-For"); f != "" {
+			ip, _, _ := strings.Cut(f, ",")
+			return strings.TrimSpace(ip)
+		}
+	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		return r.RemoteAddr
@@ -154,7 +192,11 @@ func clientIP(r *http.Request) string {
 }
 
 func main() {
-	listen := flag.String("listen", ":8081", "address and port to listen on")
+	defaultListen := ":8081"
+	if p := os.Getenv("PORT"); p != "" {
+		defaultListen = ":" + p // Heroku and similar hosts set PORT
+	}
+	listen := flag.String("listen", defaultListen, "address and port to listen on (:$PORT when PORT is set)")
 	allow := flag.String("allow", "", "more hosts to relay, comma separated (each also allows the hosts under it)")
 	allowAny := flag.Bool("allow-any", false, "relay to any host (only on a network you trust)")
 	timeout := flag.Duration("timeout", 10*time.Second, "time allowed for each request")
@@ -197,7 +239,9 @@ func main() {
 		log.Printf("relaying to: %s", strings.Join(rl.allow, ", "))
 	}
 	_, port, _ := net.SplitHostPort(*listen)
-	if inContainer() {
+	if os.Getenv("DYNO") != "" {
+		log.Printf("on Heroku: on the C64, set the server to this app's host name followed by /r (for example my-relay.herokuapp.com/r)")
+	} else if inContainer() {
 		// The container's own addresses mean nothing on the LAN
 		log.Printf("on the C64, set the server to this machine's LAN address, port %s", port)
 	} else if ips := lanAddresses(); len(ips) > 0 {

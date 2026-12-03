@@ -13,3 +13,9 @@
 - Docker: `Dockerfile` (static build, `scratch` image with CA certificates, non-root user) and `compose.yaml` (restart unless stopped, read-only, no capabilities). Tested the image layout here (the relay in a `scratch` container, non-root, read-only); the Go build stage itself couldn't be pulled in this sandbox.
 - In a container the relay no longer prints its container addresses; it says to use the machine's own LAN address.
 - Mac: `mac/com.m0nde.fujinet-uci-relay.plist`, a launch agent that starts the relay at login and restarts it if it stops; steps in the README.
+
+## 1.2.0 (2026-12-03)
+- URL in the path as well: `GET /r/https/host/path`, for hosting that routes by the `Host` header (Heroku). The full-URL request line still works.
+- Listens on `$PORT` when it's set; `Procfile` for Heroku; behind Heroku's router the log shows the C64's address (`X-Forwarded-For`), and Heroku's forwarding headers aren't passed on to the game server.
+- Go 1.24 in `go.mod`.
+- Tested both request forms and refused ones (unlisted host, unknown scheme, no URL), and 5 Card Stud's C64U build in VICE through the path form, the full-URL form and straight to a local server. Not yet deployed to Heroku.
