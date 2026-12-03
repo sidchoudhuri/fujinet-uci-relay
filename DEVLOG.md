@@ -24,3 +24,8 @@
 - Heroku's router picks the app from the host in a full-URL request line, so the full-URL form can't reach a relay on Heroku (tested: "No such app"); programs send the path form first. Docs and the startup hint now give the relay's plain name, with no `/r`; README covers a custom domain (CNAME, DNS only on Cloudflare).
 - Running on Heroku (Eco) behind a custom domain: tested from a Mac with curl over plain HTTP.
 - Tested from a C64 Ultimate / Ultimate 64 through the Heroku relay (custom domain, plain HTTP) with 5 Card Stud's C64U build: table list and play.
+
+## 1.3.0 (2026-12-03)
+- Astronomy Picture of the Day for the C64: `/c64/apod` (multicolour bitmap, Koala layout, with date, kind and title) and `/c64/apod/text` (wrapped at 40 columns). NASA's API (`NASA_API_KEY`, else `DEMO_KEY`), video days use the thumbnail, one conversion per date, cached.
+- Conversion: fitted to 320x200 in wide pixels, one background colour (best of the three commonest) and three colours per 4x8 cell from the cell's commonest nearest colours, 4x4 ordered dither, Colodore palette.
+- Tested with a stand-in for NASA's API (a generated picture and a video day) and from the ISS tracker and APOD program in VICE with the test UCI. Not yet against NASA itself or on hardware.

@@ -9,3 +9,5 @@
 - [x] Test the Heroku relay from a C64 Ultimate
 - [ ] A shared relay on the internet (FujiNet team?), so no home machine is needed
 - [ ] More FujiNet games and apps as they get C64U builds (Fujitzee next)
+- [x] Astronomy Picture of the Day converted for the C64 (`/c64/apod`)
+- [ ] Test the APOD route against NASA's API on Heroku, with a NASA API key

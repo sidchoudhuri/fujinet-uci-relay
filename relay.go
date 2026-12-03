@@ -27,7 +27,7 @@ import (
 	"time"
 )
 
-const version = "1.2.1"
+const version = "1.3.0"
 
 // Path form of a request: /r/https/host/path
 const pathPrefix = "/r/"
@@ -50,6 +50,7 @@ var hopHeaders = []string{
 }
 
 type relay struct {
+	apod     *apodService
 	allow    []string
 	allowAny bool
 	client   *http.Client
@@ -80,6 +81,12 @@ func (rl *relay) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	fail := func(code int, msg string) {
 		status = code
 		http.Error(w, msg, code)
+	}
+
+	// Services of the relay's own, for the C64
+	if r.URL.Host == "" && (r.URL.Path == "/c64/apod" || r.URL.Path == "/c64/apod/text") {
+		status, target = rl.apod.ServeHTTP(w, r)
+		return
 	}
 
 	// The target is the full URL in the request line, or in the path
@@ -215,6 +222,7 @@ func main() {
 	}
 
 	rl := &relay{
+		apod:     newAPOD(),
 		allow:    append([]string{}, defaultAllow...),
 		allowAny: *allowAny,
 		timeout:  *timeout,

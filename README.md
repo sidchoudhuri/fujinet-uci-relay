@@ -99,8 +99,22 @@ Relayed by default: `carr-designs.com` (5 Card Stud, Fujitzee), `fujinet.online`
 
 GET, POST and HEAD are relayed. One log line per request: the C64's address, method, URL, status and time.
 
+## Astronomy Picture of the Day for the C64
+
+The relay also serves NASA's Astronomy Picture of the Day converted for the C64, since a C64 can't decode a JPEG:
+
+```
+GET /c64/apod[?date=YYYY-MM-DD][&offset=-1]    the picture
+GET /c64/apod/text[?date=...][&offset=...]     title, date, credit, explanation
+```
+
+The picture reply: the date (10 bytes), `i` picture / `v` video thumbnail / `-` nothing (1 byte), the title (40 bytes, ASCII, space padded), then a multicolour bitmap in Koala layout (bitmap 8000, screen 1000, colour 1000, background 1). The text is ASCII wrapped at 40 columns. With no date, it's today in US Eastern time; `offset` moves from the date by days, kept between 1995-06-16 and today. Each date is converted once and kept (today's for an hour).
+
+It uses NASA's API: set `NASA_API_KEY` to a free key from [api.nasa.gov](https://api.nasa.gov) (Heroku: Settings, Config Vars). Without it, `DEMO_KEY` is used, which NASA limits to a few requests an hour.
+
 ## Programs that use it
 
+- **ISS tracker and APOD** for the C64 Ultimate: the `c64u-iss-apod` branch of [sidchoudhuri/fujinet-apps](https://github.com/sidchoudhuri/fujinet-apps/tree/c64u-iss-apod/iss-apod).
 - **5 Card Stud** for the C64 Ultimate: the `c64u` branch of [sidchoudhuri/fujinet-apps](https://github.com/sidchoudhuri/fujinet-apps/tree/c64u/5cardstud) (`make TARGETS=c64 C64U=1`).
 
 A program that uses it sends `/r/scheme/host/path` with the relay's name in `Host` (works everywhere, Heroku included), or the full URL in the request line with the server's name in `Host`. 5 Card Stud sends the path form first and falls back to the full URL on a 404, so it also works straight with a game server that takes plain HTTP. The same request also works sent straight to a game server that takes plain HTTP, such as a local copy of the 5 Card Stud server, which uses only the path.
