@@ -19,3 +19,7 @@
 - Listens on `$PORT` when it's set; `Procfile` for Heroku; behind Heroku's router the log shows the C64's address (`X-Forwarded-For`), and Heroku's forwarding headers aren't passed on to the game server.
 - Go 1.24 in `go.mod`.
 - Tested both request forms and refused ones (unlisted host, unknown scheme, no URL), and 5 Card Stud's C64U build in VICE through the path form, the full-URL form and straight to a local server. Not yet deployed to Heroku.
+
+## 1.2.1 (2026-12-03)
+- Heroku's router picks the app from the host in a full-URL request line, so the full-URL form can't reach a relay on Heroku (tested: "No such app"); programs send the path form first. Docs and the startup hint now give the relay's plain name, with no `/r`; README covers a custom domain (CNAME, DNS only on Cloudflare).
+- Running on Heroku (Eco) behind a custom domain: tested from a Mac with curl over plain HTTP.

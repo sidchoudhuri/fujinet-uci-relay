@@ -17,7 +17,7 @@ GET /r/https/5card.carr-designs.com/state?table=ai2 HTTP/1.0
 Host: my-relay.herokuapp.com
 ```
 
-On the C64 that's a server with `/r` after it, for example `my-relay.herokuapp.com/r`.
+Programs send this form first, so on the C64 the server is just the relay's name, for example `my-relay.herokuapp.com`.
 
 ## Run it
 
@@ -80,7 +80,8 @@ The repo deploys as it is (Go buildpack, `Procfile`):
 1. In the Heroku dashboard, create a new app.
 2. Deploy: connect it to this GitHub repo (or your fork) and deploy `main`. Heroku sees `go.mod` and builds it.
 3. Resources: turn on the `web` dyno. Eco is fine for a relay you use yourself: it sleeps after 30 minutes with no requests and wakes on the next one (the first request after that takes a few seconds; the game retries). Eco hours are shared by all your Eco dynos, so for a relay other people use, a Basic dyno is safer.
-4. On the C64, the server is the app's domain from Settings (Domains) plus `/r`, for example `my-relay-1a2b3c4d5e6f.herokuapp.com/r`. Plain `http://` is used: the Ultimate has no TLS.
+4. On the C64, the server is the app's domain from Settings (Domains), for example `my-relay-1a2b3c4d5e6f.herokuapp.com`. Plain `http://` is used: the Ultimate has no TLS.
+5. Optional, a shorter name of your own: add it under Settings (Domains), and add a CNAME for it at your DNS host pointing at the DNS target Heroku shows. With Cloudflare, set it to DNS only (grey cloud), or Cloudflare may send the C64 to HTTPS.
 
 The relay listens on Heroku's `PORT`, and logs each C64's address from `X-Forwarded-For`. Options can go in the `Procfile`, for example `web: fujinet-uci-relay -allow myserver.example.com`.
 
@@ -102,7 +103,7 @@ GET, POST and HEAD are relayed. One log line per request: the C64's address, met
 
 - **5 Card Stud** for the C64 Ultimate: the `c64u` branch of [sidchoudhuri/fujinet-apps](https://github.com/sidchoudhuri/fujinet-apps/tree/c64u/5cardstud) (`make TARGETS=c64 C64U=1`).
 
-A program that uses it only has to send the full URL in the request line and the server's name in the `Host` header (or, for a relay on Heroku, `/r/scheme/host/path` with the relay's own `Host`). The same request also works sent straight to a game server that takes plain HTTP, such as a local copy of the 5 Card Stud server, which uses only the path.
+A program that uses it sends `/r/scheme/host/path` with the relay's name in `Host` (works everywhere, Heroku included), or the full URL in the request line with the server's name in `Host`. 5 Card Stud sends the path form first and falls back to the full URL on a 404, so it also works straight with a game server that takes plain HTTP. The same request also works sent straight to a game server that takes plain HTTP, such as a local copy of the 5 Card Stud server, which uses only the path.
 
 ## License
 

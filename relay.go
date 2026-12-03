@@ -27,7 +27,7 @@ import (
 	"time"
 )
 
-const version = "1.2.0"
+const version = "1.2.1"
 
 // Path form of a request: /r/https/host/path
 const pathPrefix = "/r/"
@@ -240,7 +240,7 @@ func main() {
 	}
 	_, port, _ := net.SplitHostPort(*listen)
 	if os.Getenv("DYNO") != "" {
-		log.Printf("on Heroku: on the C64, set the server to this app's host name followed by /r (for example my-relay.herokuapp.com/r)")
+		log.Printf("on Heroku: on the C64, set the server to this app's host name (for example my-relay.herokuapp.com)")
 	} else if inContainer() {
 		// The container's own addresses mean nothing on the LAN
 		log.Printf("on the C64, set the server to this machine's LAN address, port %s", port)
