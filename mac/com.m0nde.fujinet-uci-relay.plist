@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Starts fujinet-uci-relay when you log in and restarts it if it stops.
+     HOME is replaced with your home folder when it is installed (see README). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.m0nde.fujinet-uci-relay</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>HOME/.local/bin/fujinet-uci-relay</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>HOME/Library/Logs/fujinet-uci-relay.log</string>
+  <key>StandardErrorPath</key>
+  <string>HOME/Library/Logs/fujinet-uci-relay.log</string>
+</dict>
+</plist>

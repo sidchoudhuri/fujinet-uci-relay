@@ -26,7 +26,7 @@ import (
 	"time"
 )
 
-const version = "1.0.0"
+const version = "1.1.0"
 
 // FujiNet game and app servers relayed by default; -allow adds more.
 // An entry matches the host itself and any host under it.
@@ -196,11 +196,24 @@ func main() {
 	} else {
 		log.Printf("relaying to: %s", strings.Join(rl.allow, ", "))
 	}
-	if ips := lanAddresses(); len(ips) > 0 {
-		_, port, _ := net.SplitHostPort(*listen)
+	_, port, _ := net.SplitHostPort(*listen)
+	if inContainer() {
+		// The container's own addresses mean nothing on the LAN
+		log.Printf("on the C64, set the server to this machine's LAN address, port %s", port)
+	} else if ips := lanAddresses(); len(ips) > 0 {
 		log.Printf("on the C64, set the server to one of: %s", joinWithPort(ips, port))
 	}
 	log.Fatal(srv.ListenAndServe())
+}
+
+// Running in Docker (or Podman)?
+func inContainer() bool {
+	for _, f := range []string{"/.dockerenv", "/run/.containerenv"} {
+		if _, err := os.Stat(f); err == nil {
+			return true
+		}
+	}
+	return false
 }
 
 // This machine's IPv4 addresses on the LAN, to show which one to type on the C64

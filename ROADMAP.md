@@ -2,5 +2,7 @@
 
 - [x] Relay on a Mac (`go run .`)
 - [x] Test at the public 5 Card Stud tables from a C64 Ultimate
-- [ ] Docker image for a NAS
+- [x] Start automatically on a Mac (launch agent)
+- [x] Docker image for a NAS, Raspberry Pi or server
+- [ ] A shared relay on the internet (FujiNet team?), so no home machine is needed
 - [ ] More FujiNet games and apps as they get C64U builds (Fujitzee next)

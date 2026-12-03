@@ -24,6 +24,46 @@ It prints the address to type on the C64, for example `192.168.2.20:8081`. On a 
 
 On the C64 Ultimate, enter that address as the server (for 5 Card Stud: **S** on the startup screen).
 
+### Start it automatically on a Mac
+
+So it runs in the background whenever you're logged in (the Mac has to be awake to play):
+
+```
+cd fujinet-uci-relay
+mkdir -p ~/.local/bin ~/Library/LaunchAgents
+go build -o ~/.local/bin/fujinet-uci-relay .
+sed "s#HOME#$HOME#g" mac/com.m0nde.fujinet-uci-relay.plist > ~/Library/LaunchAgents/com.m0nde.fujinet-uci-relay.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.m0nde.fujinet-uci-relay.plist
+```
+
+Allow incoming connections if asked. The log, with the address to type on the C64, is in `~/Library/Logs/fujinet-uci-relay.log`.
+
+To stop it and remove it:
+
+```
+launchctl bootout gui/$(id -u)/com.m0nde.fujinet-uci-relay
+rm ~/Library/LaunchAgents/com.m0nde.fujinet-uci-relay.plist ~/.local/bin/fujinet-uci-relay
+```
+
+After a `git pull`, run the `go build` line again, then `launchctl kickstart -k gui/$(id -u)/com.m0nde.fujinet-uci-relay`.
+
+### Docker (a NAS, a Raspberry Pi, a server)
+
+```
+git clone https://github.com/sidchoudhuri/fujinet-uci-relay.git
+cd fujinet-uci-relay
+docker compose up -d
+```
+
+The image is small (the relay and CA certificates only, no shell) and runs as a non-root user with a read-only filesystem. On the C64, use the NAS's own LAN address with port 8081 (`docker compose logs` doesn't know it). Without Compose:
+
+```
+docker build -t fujinet-uci-relay .
+docker run -d --name fujinet-uci-relay --restart unless-stopped -p 8081:8081 fujinet-uci-relay
+```
+
+Extra options go after the image name (or in `command:` in `compose.yaml`), for example `-allow myserver.example.com`.
+
 ## Options
 
 ```

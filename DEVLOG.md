@@ -8,3 +8,8 @@
 - Tested with 5 Card Stud's C64U build in VICE (with a test UCI) through the relay to a stand-in HTTPS server, and refused requests (host not allowed, no full URL).
 - Tested on real hardware: a C64 Ultimate at the public 5 Card Stud tables through the relay on a Mac, 60-170 ms per request.
 - Also tested on an Ultimate 64 Elite II (firmware 3.15a) through the relay.
+
+## 1.1.0 (2026-12-03)
+- Docker: `Dockerfile` (static build, `scratch` image with CA certificates, non-root user) and `compose.yaml` (restart unless stopped, read-only, no capabilities). Tested the image layout here (the relay in a `scratch` container, non-root, read-only); the Go build stage itself couldn't be pulled in this sandbox.
+- In a container the relay no longer prints its container addresses; it says to use the machine's own LAN address.
+- Mac: `mac/com.m0nde.fujinet-uci-relay.plist`, a launch agent that starts the relay at login and restarts it if it stops; steps in the README.
