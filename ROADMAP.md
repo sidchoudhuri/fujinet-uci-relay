@@ -6,6 +6,6 @@
 - [x] Docker image for a NAS, Raspberry Pi or server
 - [x] Path form for hosts that route by Host (Heroku)
 - [x] Deploy to Heroku (custom domain, plain HTTP)
-- [ ] Test the Heroku relay from a C64 Ultimate
+- [x] Test the Heroku relay from a C64 Ultimate
 - [ ] A shared relay on the internet (FujiNet team?), so no home machine is needed
 - [ ] More FujiNet games and apps as they get C64U builds (Fujitzee next)

@@ -23,3 +23,4 @@
 ## 1.2.1 (2026-12-03)
 - Heroku's router picks the app from the host in a full-URL request line, so the full-URL form can't reach a relay on Heroku (tested: "No such app"); programs send the path form first. Docs and the startup hint now give the relay's plain name, with no `/r`; README covers a custom domain (CNAME, DNS only on Cloudflare).
 - Running on Heroku (Eco) behind a custom domain: tested from a Mac with curl over plain HTTP.
+- Tested from a C64 Ultimate / Ultimate 64 through the Heroku relay (custom domain, plain HTTP) with 5 Card Stud's C64U build: table list and play.
