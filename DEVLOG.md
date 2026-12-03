@@ -29,3 +29,8 @@
 - Astronomy Picture of the Day for the C64: `/c64/apod` (multicolour bitmap, Koala layout, with date, kind and title) and `/c64/apod/text` (wrapped at 40 columns). NASA's API (`NASA_API_KEY`, else `DEMO_KEY`), video days use the thumbnail, one conversion per date, cached.
 - Conversion: fitted to 320x200 in wide pixels, one background colour (best of the three commonest) and three colours per 4x8 cell from the cell's commonest nearest colours, 4x4 ordered dither, Colodore palette.
 - Tested with a stand-in for NASA's API (a generated picture and a video day) and from the ISS tracker and APOD program in VICE with the test UCI. Not yet against NASA itself or on hardware.
+
+## 1.3.1 (2026-12-03)
+- NASA's API answered 503 for every request (with a key too); when it fails, the APOD now comes from the day's page on apod.nasa.gov (`apYYMMDD.html`): picture, or a YouTube video's thumbnail, title, credit and explanation.
+- The NASA API key is replaced by `KEY` in errors, so it never reaches the log or a reply.
+- Tested with saved-style APOD pages (a picture day and a YouTube day) while the API was unreachable. Not yet against the live site.

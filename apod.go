@@ -28,6 +28,7 @@ import (
 	_ "image/jpeg"
 	_ "image/png"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
 	"os"
@@ -194,18 +195,17 @@ type apodJSON struct {
 }
 
 func (a *apodService) fetch(date string) (*apodEntry, error) {
-	q := url.Values{"api_key": {a.apiKey}, "date": {date}, "thumbs": {"true"}}
-	resp, err := a.client.Get(a.apiURL + "?" + q.Encode())
+	j, err := a.fromAPI(date)
 	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("NASA API: %s", resp.Status)
-	}
-	var j apodJSON
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&j); err != nil {
-		return nil, err
+		err = a.hideKey(err)
+		// NASA's API is down now and then, sometimes for days: read the
+		// day's page on apod.nasa.gov instead
+		var perr error
+		j, perr = a.fromPage(date)
+		if perr != nil {
+			return nil, fmt.Errorf("%v; page: %v", err, a.hideKey(perr))
+		}
+		log.Printf("apod %s: from the page (%v)", date, err)
 	}
 	if j.Date == "" {
 		j.Date = date
@@ -230,6 +230,29 @@ func (a *apodService) fetch(date string) (*apodEntry, error) {
 		}
 	}
 	return e, nil
+}
+
+// Errors can carry the request URL: keep the API key out of logs and replies
+func (a *apodService) hideKey(err error) error {
+	if err == nil || a.apiKey == "" {
+		return err
+	}
+	return errors.New(strings.ReplaceAll(err.Error(), a.apiKey, "KEY"))
+}
+
+func (a *apodService) fromAPI(date string) (apodJSON, error) {
+	var j apodJSON
+	q := url.Values{"api_key": {a.apiKey}, "date": {date}, "thumbs": {"true"}}
+	resp, err := a.client.Get(a.apiURL + "?" + q.Encode())
+	if err != nil {
+		return j, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return j, fmt.Errorf("NASA API: %s", resp.Status)
+	}
+	err = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&j)
+	return j, err
 }
 
 func (a *apodService) image(src string) (image.Image, error) {
