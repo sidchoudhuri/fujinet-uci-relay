@@ -34,3 +34,7 @@
 - NASA's API answered 503 for every request (with a key too); when it fails, the APOD now comes from the day's page on apod.nasa.gov (`apYYMMDD.html`): picture, or a YouTube video's thumbnail, title, credit and explanation.
 - The NASA API key is replaced by `KEY` in errors, so it never reaches the log or a reply.
 - Tested with saved-style APOD pages (a picture day and a YouTube day) while the API was unreachable. Not yet against the live site.
+
+## 1.3.2 (2026-12-03)
+- apod.nasa.gov now redirects every page (dated ones too) to science.nasa.gov/apod/, so 1.3.1's fallback found nothing to read. The fallback now reads the new site: today from `/apod/`, other days from their image-article pages, found through the archive page (the latest 15 days) and each page's links to the days around it, walking back a day at a time (up to 45). Picture from the page's media block, asked for at 1024 pixels; title, explanation, date and credit from the page.
+- Tested against science.nasa.gov's real APOD and archive pages for 3 December 2026 (title, date, credit, explanation, picture address, links to 15 days), and a YouTube day in the same layout. Not yet live.

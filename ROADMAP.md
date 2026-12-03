@@ -10,5 +10,5 @@
 - [ ] A shared relay on the internet (FujiNet team?), so no home machine is needed
 - [ ] More FujiNet games and apps as they get C64U builds (Fujitzee next)
 - [x] Astronomy Picture of the Day converted for the C64 (`/c64/apod`)
-- [x] Fall back to the APOD web page when NASA's API is down
+- [x] Fall back to APOD's pages on science.nasa.gov when NASA's API is down
 - [ ] Test the APOD route live on Heroku (API or page) and from the C64

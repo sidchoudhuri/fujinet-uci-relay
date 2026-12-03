@@ -110,7 +110,7 @@ GET /c64/apod/text[?date=...][&offset=...]     title, date, credit, explanation
 
 The picture reply: the date (10 bytes), `i` picture / `v` video thumbnail / `-` nothing (1 byte), the title (40 bytes, ASCII, space padded), then a multicolour bitmap in Koala layout (bitmap 8000, screen 1000, colour 1000, background 1). The text is ASCII wrapped at 40 columns. With no date, it's today in US Eastern time; `offset` moves from the date by days, kept between 1995-06-16 and today. Each date is converted once and kept (today's for an hour).
 
-It uses NASA's API: set `NASA_API_KEY` to a free key from [api.nasa.gov](https://api.nasa.gov) (Heroku: Settings, Config Vars). Without it, `DEMO_KEY` is used, which NASA limits to a few requests an hour. NASA's API is down now and then, sometimes for days; then the relay reads the day's page on apod.nasa.gov instead (YouTube videos give their thumbnail; other videos give the text only). The key is kept out of the log and of error replies.
+It uses NASA's API: set `NASA_API_KEY` to a free key from [api.nasa.gov](https://api.nasa.gov) (Heroku: Settings, Config Vars). Without it, `DEMO_KEY` is used, which NASA limits to a few requests an hour. NASA's API is down now and then, sometimes for days; then the relay reads APOD's pages on science.nasa.gov instead: today's from `/apod/`, other days found through the archive page and each day's links to the day before (YouTube videos give their thumbnail; other videos give the text only). The key is kept out of the log and of error replies.
 
 ## Programs that use it
 
