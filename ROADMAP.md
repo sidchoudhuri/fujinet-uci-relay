@@ -22,7 +22,9 @@
 - [x] Debug log of WiC64 addresses and replies (`-wic64-log`, `WIC64_LOG=1`) (1.4.1)
 - [x] Crunched WiC64 programs: unpack in a 6502 emulator, patch through the unpacker's last jump (1.4.2)
 - [x] Leave a second program carried as data alone (Larry's game) (1.4.4)
-- [ ] Programs whose WiC64 driver runs with the KERNAL switched off (Larry's game, for speech)
+- [x] Programs whose WiC64 library runs with the KERNAL switched off, carried inside another program (Larry's game, for speech) (1.4.5)
+- [ ] The same for a program loaded on its own that switches the KERNAL off
+- [ ] Keep interrupts on during a stand-in request
 - [x] The maps program's main part (C6MapsPayload.prg): the patch check failed at $F12D (1.4.4)
 - [ ] Crunched programs whose unpacker ends with JMP (indirect) or RTS
 - [x] Unpackers that start the program where they started, or unpack from the front; patcher above $A000 (1.4.3)

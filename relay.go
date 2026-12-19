@@ -27,7 +27,7 @@ import (
 	"time"
 )
 
-const version = "1.4.4"
+const version = "1.4.5"
 
 // Path form of a request: /r/https/host/path
 const pathPrefix = "/r/"

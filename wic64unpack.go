@@ -21,6 +21,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"log"
 )
 
 const (
@@ -77,12 +78,20 @@ func basicSys(prg []byte) (uint16, bool) {
 // after the unpacker copied itself, and not run since: the unpacked program
 // often starts where the unpacker did, at $080D). stopAt, if set, stops there instead.
 func unpack(prg []byte, stopAt int) (*unpacked, error) {
+	return unpackWith(prg, stopAt, nil)
+}
+
+// unpack with some memory set beforehand (what another program left there)
+func unpackWith(prg []byte, stopAt int, preset map[uint16][]byte) (*unpacked, error) {
 	start, ok := basicSys(prg)
 	if !ok {
 		return nil, errors.New("no SYS line")
 	}
 	load := uint16(prg[0]) | uint16(prg[1])<<8
 	c := newCPU()
+	for at, b := range preset {
+		copy(c.ram[at:], b)
+	}
 	for i, b := range prg[2:] {
 		a := load + uint16(i)
 		c.ram[a] = b
@@ -165,7 +174,7 @@ func (u *unpacked) userportSites() []portSite {
 
 // The patcher: see the top of this file
 func patcherCode(at uint16, sites []portSite, entry uint16) []byte {
-	save := at + uint16(4+15*len(sites)+5) + 3 // the byte after the JMP
+	save := at + uint16(4+15*len(sites)+4) + 3 // the byte after the JMP
 	var b []byte
 	b = append(b, 0x08, 0x8d, byte(save), byte(save>>8)) // PHP, STA save
 	for _, s := range sites {
@@ -194,7 +203,23 @@ func patchCrunched(prg []byte) ([]byte, int, error) {
 	if u.operand[0] < 2 || u.operand[1] < 2 {
 		return nil, 0, fmt.Errorf("the last jump ($%04x to $%04x) isn't taken from the file", u.jumpAt, u.entry)
 	}
-	size := len(patcherCode(0, sites, u.entry))
+	// a second program carried inside, with the WiC64 library: give it the
+	// stand-in (wic64nested.go) through a hand-off step after the patcher
+	nested, nerr := findNested(u)
+	if nerr != nil {
+		log.Printf("wic64: second program left as it is: %v", nerr)
+	}
+	var handOff []byte
+	if nested != nil {
+		sites = append(sites, portSite{nested.handOff, [3]byte{0x4c, 0, 0}}) // address set below
+		if handOff, nerr = nested.build(0); nerr != nil {
+			log.Printf("wic64: second program left as it is: %v", nerr)
+			nested, handOff = nil, nil
+			sites = sites[:len(sites)-1]
+		}
+	}
+	patcherSize := len(patcherCode(0, sites, u.entry))
+	size := patcherSize + len(handOff)
 
 	// a place for the patcher: after the program (padded up to it), never
 	// written or read by the unpacker (some copy more than the file), and RAM the CPU sees when the unpacker jumps
@@ -229,7 +254,15 @@ func patchCrunched(prg []byte) ([]byte, int, error) {
 
 	out := append([]byte{}, prg...)
 	out = append(out, make([]byte, at-end)...)
+	if nested != nil {
+		h := uint16(at + patcherSize)
+		sites[len(sites)-1].b = [3]byte{0x4c, byte(h), byte(h >> 8)}
+		if handOff, err = nested.build(h); err != nil {
+			return nil, 0, err
+		}
+	}
 	out = append(out, patcherCode(uint16(at), sites, u.entry)...)
+	out = append(out, handOff...)
 	if u.kind == 'J' {
 		out[u.operand[0]], out[u.operand[1]] = byte(at), byte(at>>8)
 	} else {
