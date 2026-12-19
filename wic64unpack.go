@@ -26,6 +26,9 @@ import (
 const (
 	unpackMaxSteps  = 20_000_000 // a 40 KB program unpacks in a few million; this is about half a second
 	unpackMinWrites = 1024       // what an unpacker writes before its last jump, at least
+	// An unpacker first copies itself somewhere (a few hundred bytes) and
+	// jumps there; the program it unpacks is written after that
+	unpackStubWrites = 512
 )
 
 type unpacked struct {
@@ -71,7 +74,8 @@ func basicSys(prg []byte) (uint16, bool) {
 }
 
 // Runs a program's unpacker until it jumps into code it has unpacked (written
-// late, not run before). stopAt, if set, stops there instead.
+// after the unpacker copied itself, and not run since: the unpacked program
+// often starts where the unpacker did, at $080D). stopAt, if set, stops there instead.
 func unpack(prg []byte, stopAt int) (*unpacked, error) {
 	start, ok := basicSys(prg)
 	if !ok {
@@ -107,8 +111,8 @@ func unpack(prg []byte, stopAt int) (*unpacked, error) {
 			if int(to) != stopAt {
 				continue
 			}
-		} else if c.writes < unpackMinWrites || c.writeSeq[to] == 0 || c.execCount[to] != 0 ||
-			c.writeSeq[to] < c.writes/4 {
+		} else if c.writes < unpackMinWrites || c.writeSeq[to] == 0 || c.writeSeq[to] < c.lastExec[to] ||
+			c.writeSeq[to] <= unpackStubWrites {
 			continue
 		}
 		u := &unpacked{cpu: c, entry: to, jumpAt: before, kind: c.lastKind, loadAddr: load, operand: [2]int32{-1, -1}}
@@ -188,15 +192,23 @@ func patchCrunched(prg []byte) ([]byte, int, error) {
 	}
 	size := len(patcherCode(0, sites, u.entry))
 
-	// a place for the patcher: after the program, below $A000, never written
-	// or read past by the unpacker
+	// a place for the patcher: after the program (padded up to it), never
+	// written by the unpacker, and RAM the CPU sees when the unpacker jumps
+	// (with the ROMs back in, not $A000-$BFFF)
 	c := u.cpu
 	end := int(u.loadAddr) + len(prg) - 2
+	usable := func(a int) bool {
+		if c.writeSeq[a] != 0 || c.isIO(uint16(a)) {
+			return false
+		}
+		_, ok := c.peek(uint16(a))
+		return ok
+	}
 	at := -1
-	for a := end; a+size <= 0xa000; a++ {
+	for a := end; a+size <= 0xd000; a++ {
 		free := true
 		for k := 0; k < size; k++ {
-			if c.writeSeq[a+k] != 0 {
+			if !usable(a + k) {
 				free = false
 				a += k
 				break
@@ -207,7 +219,7 @@ func patchCrunched(prg []byte) ([]byte, int, error) {
 			break
 		}
 	}
-	if at < 0 || at-end > 0x2000 {
+	if at < 0 || at-end > 0x3000 {
 		return nil, 0, errors.New("no free memory for the patcher")
 	}
 

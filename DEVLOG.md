@@ -62,3 +62,8 @@
 - The maps loader (c6mapsloader.prg, 1409 bytes): unpacks 55 KB to $C000 with the WiC64 library, 35 accesses swapped, 1948 bytes sent. In VICE with the UCI WiC64 KERNAL it starts and asks for its main part (C6MapsPayload.prg from download.remote2home.com) through the relay.
 - -wic64-log blanks login parameters (wic64.net's um.php sends the password, hex-encoded, in the address), logs the address of failed requests, and why a program wasn't patched.
 - GET_VERSION_STRING answers "2.1.2", as the firmware does: programs put it in addresses.
+
+## 1.4.3 (2026-12-19)
+- The Leisure Suit Larry demo (lsl1 demo.prg, 39545 bytes) wasn't patched ("no jump into unpacked code"): its unpacker started at $080D and the demo starts at $1000, written early in the run. The end of unpacking is now a jump to code rewritten since it last ran (the program may start where the unpacker did) and written after the unpacker's first 512 writes (its copy of itself), not in the last three quarters of the run.
+- The patcher may go anywhere up to $CFFF that the unpacker never writes and the CPU sees as RAM when it jumps (Larry ends past $A000, with the ROMs back in: the patcher goes at $C000, padded up to it).
+- Larry: unpacks to $1000, 15 accesses swapped, 47342 bytes sent. In VICE with the UCI WiC64 KERNAL it starts and asks for its speech playlist (mex.wic64.net/r/larry.retrobytes.online/Larry%20Demo/Audio/playlist.json) through the relay. The maps loader is unchanged (35 accesses).

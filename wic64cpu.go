@@ -14,7 +14,7 @@ type cpu6502 struct {
 	ram            [65536]byte
 	origin         [65536]int32  // file offset the byte was copied from, or -1
 	writeSeq       [65536]uint32 // when the byte was last written (0: never)
-	execCount      [65536]uint32
+	lastExec       [65536]uint32 // the write count when the byte last ran as an opcode, +1 (0: never)
 	writes         uint32
 	steps          int
 	aOrg, xOrg     int32
@@ -336,7 +336,7 @@ func (c *cpu6502) step() error {
 	if _, ok := c.peek(at); !ok {
 		return errROM
 	}
-	c.execCount[at]++
+	c.lastExec[at] = c.writes + 1
 	c.steps++
 	c.lastKind = 0
 	op := c.fetch()

@@ -20,4 +20,5 @@
 - [ ] WiC64 user authentication (`%auth`, GET_AUTH), then report firmware 2.2.0
 - [ ] Deploy the WiC64 route to Heroku
 - [x] Debug log of WiC64 addresses and replies (`-wic64-log`, `WIC64_LOG=1`) (1.4.1)- [x] Crunched WiC64 programs: unpack in a 6502 emulator, patch through the unpacker's last jump (1.4.2)
-- [ ] Crunched programs whose unpacker ends with JMP (indirect) or RTS
+- [ ] Crunched programs whose unpacker ends with JMP (indirect) or RTS- [x] Unpackers that start the program where they started, or unpack from the front; patcher above $A000 (1.4.3)
+- [ ] Larry's speech on hardware (streamed through mex.wic64.net): fast enough through Heroku?
