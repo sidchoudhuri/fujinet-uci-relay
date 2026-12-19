@@ -53,3 +53,6 @@
 - Userport code in programs fetched with HTTP GET (writes to both `$DD01` and `$DD03`) is swapped for calls into the UCI WiC64 KERNAL's jump table at `$F72C`, three bytes for three bytes; `$DD0D` reads only where they wait for the handshake.
 - WiC64 programs can't reach private addresses unless `-wic64-lan` is given. Reports firmware 2.1.2 until wic64.net's authentication is done.
 - Tested in VICE (UCI test rig, the KERNAL, a stand-in for x.wic64.net): the WiC64 team's test suite (echo, Wi-Fi info, version, POST, 128 KB extended POST, high command frequency), same results as VICE's own WiC64 emulation; the WiC64 launcher and portal load and start (8 and 35 userport accesses swapped). The real portal pages weren't reachable from the test machine.
+
+## 1.4.1 (2026-12-18)
+- `-wic64-log` (or `WIC64_LOG=1`, for Heroku): logs each WiC64 request's address (or the first 32 bytes of its payload) and the first 48 bytes of its reply, to find out why a program from the WiC64 portal stops (the maps program: a 16-byte file at one try, a waiting page at another). Off by default: addresses can hold the WiC64 session token.

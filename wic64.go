@@ -185,6 +185,7 @@ type w64Request struct {
 	cmd      byte
 	payload  []byte
 	mac      string // 12 hex digits
+	url      string // for the debug log
 	clientIP string // the Ultimate's address, as the relay sees it
 
 	code     byte
@@ -255,11 +256,34 @@ func (s *wic64Service) ServeHTTP(w http.ResponseWriter, r *http.Request) (int, s
 	ss.mu.Unlock()
 
 	body := q.encode()
+	if wic64Log {
+		q.logDetail(body)
+	}
 	w.Header().Set("Content-Type", "application/octet-stream")
 	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	w.WriteHeader(http.StatusOK)
 	w.Write(body)
 	return http.StatusOK, fmt.Sprintf("wic64 %c $%02x (%d bytes) -> %d, %d bytes", q.proto, q.cmd, len(q.payload), q.code, len(body))
+}
+
+// Set by -wic64-log or WIC64_LOG=1: log each request's address and the start
+// of its reply. Addresses can hold the WiC64 session token: for debugging only.
+var wic64Log bool
+
+func (q *w64Request) logDetail(body []byte) {
+	what := q.url
+	if what == "" && len(q.payload) > 0 {
+		n := len(q.payload)
+		if n > 32 {
+			n = 32
+		}
+		what = fmt.Sprintf("payload %x", q.payload[:n])
+	}
+	n := len(body)
+	if n > 48 {
+		n = 48
+	}
+	log.Printf("wic64 log: %c $%02x %s -> %q", q.proto, q.cmd, what, body[:n])
 }
 
 // What the C64 reads: a dummy byte, the response header and the payload
@@ -303,6 +327,7 @@ func (s *wic64Service) execute(ss *w64Session, q *w64Request) {
 		s.httpGet(ss, q)
 	case w64HTTPPostURL:
 		u, msg := ss.expand(q, string(q.payload), false)
+		q.url = u
 		if msg != "" {
 			q.failLegacy(w64Client, msg, "!0")
 			return
@@ -449,6 +474,7 @@ func (s *wic64Service) userAgent(q *w64Request) string {
 
 func (s *wic64Service) httpGet(ss *w64Session, q *w64Request) {
 	u, msg := ss.expand(q, string(q.payload), q.cmd == w64HTTPGetEncoded)
+	q.url = u
 	if msg != "" {
 		q.failLegacy(w64Client, msg, "!0")
 		return

@@ -27,7 +27,7 @@ import (
 	"time"
 )
 
-const version = "1.4.0"
+const version = "1.4.1"
 
 // Path form of a request: /r/https/host/path
 const pathPrefix = "/r/"
@@ -216,6 +216,7 @@ func main() {
 	timeout := flag.Duration("timeout", 10*time.Second, "time allowed for each request")
 	showVersion := flag.Bool("version", false, "print the version and exit")
 	flag.BoolVar(&wic64AllowPrivate, "wic64-lan", false, "let WiC64 programs reach private addresses (only on a network you trust)")
+	flag.BoolVar(&wic64Log, "wic64-log", os.Getenv("WIC64_LOG") == "1", "log each WiC64 request's address and the start of its reply (debugging; also WIC64_LOG=1)")
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "fujinet-uci-relay %s: relays FujiNet HTTP(S) requests for the Commodore 64 Ultimate\n\n", version)
 		fmt.Fprintf(os.Stderr, "usage: fujinet-uci-relay [options]\n\noptions:\n")

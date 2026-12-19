@@ -93,6 +93,7 @@ The relay listens on Heroku's `PORT`, and logs each C64's address from `X-Forwar
 -allow-any           relay to any host (only on a network you trust)
 -timeout 10s         time allowed for each request
 -wic64-lan           let WiC64 programs reach private addresses (only on a network you trust)
+-wic64-log           log each WiC64 request's address and the start of its reply (also WIC64_LOG=1)
 -version             print the version
 ```
 
@@ -129,6 +130,8 @@ The reply's body is what the C64 would read from a WiC64 on the userport: a dumm
 Programs fetched with HTTP GET that talk to the userport have that code swapped for calls into the KERNAL as they pass through, so the WiC64 portal and the programs it loads run as they are. It reports WiC64 firmware 2.1.2: from 2.2.0, wic64.net expects its user authentication, which isn't done yet.
 
 WiC64 programs can fetch any public address, but not private ones (the relay's own network) unless the relay runs with `-wic64-lan`.
+
+To see what a WiC64 program asks for, turn on `-wic64-log` (on Heroku: `heroku config:set WIC64_LOG=1`, and `heroku config:unset WIC64_LOG` after). Each request then also logs its address (or the start of its payload) and the start of the reply. Addresses can hold the WiC64 session token, so leave it off otherwise.
 
 ## Programs that use it
 
