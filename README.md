@@ -92,6 +92,7 @@ The relay listens on Heroku's `PORT`, and logs each C64's address from `X-Forwar
 -allow host,host     more hosts to relay (each also allows the hosts under it)
 -allow-any           relay to any host (only on a network you trust)
 -timeout 10s         time allowed for each request
+-wic64-lan           let WiC64 programs reach private addresses (only on a network you trust)
 -version             print the version
 ```
 
@@ -111,6 +112,23 @@ GET /c64/apod/text[?date=...][&offset=...]     title, date, credit, explanation
 The picture reply: the date (10 bytes), `i` picture / `v` video thumbnail / `-` nothing (1 byte), the title (40 bytes, ASCII, space padded), then a multicolour bitmap in Koala layout (bitmap 8000, screen 1000, colour 1000, background 1). The picture fills the middle 23 character rows; the top and bottom rows are black, for the program's title and key rows. The text is ASCII wrapped at 40 columns. With no date, it's today in US Eastern time; `offset` moves from the date by days, kept between 1995-06-16 and today. Each date is converted once and kept (today's for an hour).
 
 It uses NASA's API: set `NASA_API_KEY` to a free key from [api.nasa.gov](https://api.nasa.gov) (Heroku: Settings, Config Vars). Without it, `DEMO_KEY` is used, which NASA limits to a few requests an hour. NASA's API is down now and then, sometimes for days; then the relay reads APOD's pages on science.nasa.gov instead: today's from `/apod/`, other days found through the archive page and each day's links to the day before (YouTube videos give their thumbnail; other videos give the text only). The key is kept out of the log and of error replies.
+
+## WiC64 for the C64 Ultimate
+
+The relay can also stand in for a WiC64, so WiC64 programs and the WiC64 portal run on a C64 Ultimate, Ultimate 64 or Ultimate-II+ with no WiC64 and no firmware changes. It works with the UCI WiC64 KERNAL (the `uci` branch of [sidchoudhuri/wic64-library](https://github.com/sidchoudhuri/wic64-library/tree/uci)), which sends each WiC64 request through the Command Interface:
+
+```
+POST /wic64/<mac>/<header> HTTP/1.0     header: the WiC64 request header in hex
+Content-Length: <payload size>
+
+<payload>
+```
+
+The reply's body is what the C64 would read from a WiC64 on the userport: a dummy byte, the response header and the payload. Commands follow the WiC64 firmware ([WiC64-Team/wic64-firmware](https://github.com/WiC64-Team/wic64-firmware)), in the legacy (`W`), standard (`R`) and extended (`E`) protocols: HTTP GET and POST (HTTPS too), TCP, version, time and timezone, server, status messages. Wi-Fi commands answer as if connected. Settings and the TCP connection are kept per Ultimate, by its MAC address, for an hour.
+
+Programs fetched with HTTP GET that talk to the userport have that code swapped for calls into the KERNAL as they pass through, so the WiC64 portal and the programs it loads run as they are. It reports WiC64 firmware 2.1.2: from 2.2.0, wic64.net expects its user authentication, which isn't done yet.
+
+WiC64 programs can fetch any public address, but not private ones (the relay's own network) unless the relay runs with `-wic64-lan`.
 
 ## Programs that use it
 

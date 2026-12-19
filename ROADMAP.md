@@ -14,3 +14,8 @@
 - [x] Test the APOD route live on Heroku and from the C64 (today)
 - [ ] Stepping back through days on the C64 (1.3.3)
 - [x] Leave the top and bottom rows of the APOD picture free for a title and keys (1.3.4)
+- [x] WiC64 requests (`/wic64/`) for the UCI WiC64 KERNAL, with programs' userport code swapped as they pass through (1.4.0)
+- [x] WiC64 test suite and portal start in VICE with an emulated Command Interface
+- [ ] WiC64 on hardware: C64 Ultimate and U64 Elite II, the real portal at x.wic64.net
+- [ ] WiC64 user authentication (`%auth`, GET_AUTH), then report firmware 2.2.0
+- [ ] Deploy the WiC64 route to Heroku
