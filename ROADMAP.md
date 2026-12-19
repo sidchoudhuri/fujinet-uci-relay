@@ -19,4 +19,5 @@
 - [ ] WiC64 on hardware: C64 Ultimate and U64 Elite II, the real portal at x.wic64.net
 - [ ] WiC64 user authentication (`%auth`, GET_AUTH), then report firmware 2.2.0
 - [ ] Deploy the WiC64 route to Heroku
-- [x] Debug log of WiC64 addresses and replies (`-wic64-log`, `WIC64_LOG=1`) (1.4.1)
+- [x] Debug log of WiC64 addresses and replies (`-wic64-log`, `WIC64_LOG=1`) (1.4.1)- [x] Crunched WiC64 programs: unpack in a 6502 emulator, patch through the unpacker's last jump (1.4.2)
+- [ ] Crunched programs whose unpacker ends with JMP (indirect) or RTS
