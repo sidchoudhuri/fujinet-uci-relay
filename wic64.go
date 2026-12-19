@@ -557,7 +557,7 @@ func (s *wic64Service) httpGet(ss *w64Session, q *w64Request) {
 			}
 		}
 	}
-	if patched, n := patchUserport(q.response); n > 0 {
+	if patched, n := patchUserportFile(q.response); n > 0 {
 		log.Printf("wic64: %s: swapped %d userport accesses for the Command Interface", u, n)
 		q.response = patched
 	} else if patched, n, err := crunchedPatch(q.response); n > 0 {

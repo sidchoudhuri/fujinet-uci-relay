@@ -15,6 +15,7 @@ type cpu6502 struct {
 	origin         [65536]int32  // file offset the byte was copied from, or -1
 	writeSeq       [65536]uint32 // when the byte was last written (0: never)
 	lastExec       [65536]uint32 // the write count when the byte last ran as an opcode, +1 (0: never)
+	readAt         [65536]bool   // the byte was read (as data or code)
 	writes         uint32
 	steps          int
 	aOrg, xOrg     int32
@@ -103,6 +104,7 @@ func (c *cpu6502) readIO(addr uint16) byte {
 }
 
 func (c *cpu6502) read(addr uint16) byte {
+	c.readAt[addr] = true
 	b, _ := c.peek(addr)
 	return b
 }

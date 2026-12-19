@@ -141,6 +141,10 @@ func (u *unpacked) userportSites() []portSite {
 	if n == 0 {
 		return nil
 	}
+	// only code reached from where the unpacked program starts
+	if keepReached(img, patched, func(i int) int { return i }, &c.ram, 0x0801, reachedCode(&c.ram, u.entry)) == 0 {
+		return nil
+	}
 	var sites []portSite
 	for a := 0x0200; a < 0x10000-2; a++ {
 		if patched[a] == img[a] {
@@ -193,12 +197,12 @@ func patchCrunched(prg []byte) ([]byte, int, error) {
 	size := len(patcherCode(0, sites, u.entry))
 
 	// a place for the patcher: after the program (padded up to it), never
-	// written by the unpacker, and RAM the CPU sees when the unpacker jumps
+	// written or read by the unpacker (some copy more than the file), and RAM the CPU sees when the unpacker jumps
 	// (with the ROMs back in, not $A000-$BFFF)
 	c := u.cpu
 	end := int(u.loadAddr) + len(prg) - 2
 	usable := func(a int) bool {
-		if c.writeSeq[a] != 0 || c.isIO(uint16(a)) {
+		if c.writeSeq[a] != 0 || c.readAt[a] || c.isIO(uint16(a)) {
 			return false
 		}
 		_, ok := c.peek(uint16(a))
@@ -249,6 +253,11 @@ func patchCrunched(prg []byte) ([]byte, int, error) {
 	}
 	for a := 0x0200; a < 0x10000; a++ {
 		if c.writeSeq[a] == 0 || (a >= at && a < at+size) {
+			continue
+		}
+		// a leftover copy of the last jump's own address bytes (an unpacker
+		// may move the whole file before unpacking it): changed on purpose
+		if o := v.cpu.origin[a]; o == u.operand[0] || o == u.operand[1] {
 			continue
 		}
 		want := c.ram[a]
