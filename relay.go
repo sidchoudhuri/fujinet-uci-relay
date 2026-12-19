@@ -27,7 +27,7 @@ import (
 	"time"
 )
 
-const version = "1.3.4"
+const version = "1.4.0"
 
 // Path form of a request: /r/https/host/path
 const pathPrefix = "/r/"
@@ -51,6 +51,7 @@ var hopHeaders = []string{
 
 type relay struct {
 	apod     *apodService
+	wic64    *wic64Service
 	allow    []string
 	allowAny bool
 	client   *http.Client
@@ -86,6 +87,12 @@ func (rl *relay) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Services of the relay's own, for the C64
 	if r.URL.Host == "" && (r.URL.Path == "/c64/apod" || r.URL.Path == "/c64/apod/text") {
 		status, target = rl.apod.ServeHTTP(w, r)
+		return
+	}
+
+	// WiC64 requests from the UCI WiC64 KERNAL
+	if r.URL.Host == "" && strings.HasPrefix(r.URL.Path, wic64Prefix) {
+		status, target = rl.wic64.ServeHTTP(w, r)
 		return
 	}
 
@@ -208,6 +215,7 @@ func main() {
 	allowAny := flag.Bool("allow-any", false, "relay to any host (only on a network you trust)")
 	timeout := flag.Duration("timeout", 10*time.Second, "time allowed for each request")
 	showVersion := flag.Bool("version", false, "print the version and exit")
+	flag.BoolVar(&wic64AllowPrivate, "wic64-lan", false, "let WiC64 programs reach private addresses (only on a network you trust)")
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "fujinet-uci-relay %s: relays FujiNet HTTP(S) requests for the Commodore 64 Ultimate\n\n", version)
 		fmt.Fprintf(os.Stderr, "usage: fujinet-uci-relay [options]\n\noptions:\n")
@@ -223,6 +231,7 @@ func main() {
 
 	rl := &relay{
 		apod:     newAPOD(),
+		wic64:    newWiC64(),
 		allow:    append([]string{}, defaultAllow...),
 		allowAny: *allowAny,
 		timeout:  *timeout,

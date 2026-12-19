@@ -47,3 +47,9 @@
 ## 1.3.4 (2026-12-03)
 - The APOD picture is fitted into the middle 23 character rows (320x184), leaving the top and bottom rows black, so the C64 can put the title above it and the date and keys below it in sharp hi-res text.
 - Tested with a stand-in for NASA (a generated picture and a video day) from the ISS tracker and APOD program in VICE: title row, picture, key row, and back from the text page and the map.
+
+## 1.4.0 (2026-12-18)
+- WiC64 for the Ultimate: `POST /wic64/<mac>/<header>` answers WiC64 requests as the WiC64 firmware does (legacy `W`, standard `R`, extended `E`): HTTP GET, GET_ENCODED, POST (multipart, as the firmware sends it), TCP open/available/read/write/close, version, MAC, IP (the Ultimate's address as the relay sees it), server, time and timezone, status message, timeouts, echo and test commands; Wi-Fi commands answer as connected; deprecated commands get the firmware's text. `%mac` is the Ultimate's MAC plus the server's security token; the legacy `.prg` size and 201 replies from wic64.net are kept. Settings and the TCP connection are per MAC, forgotten after an hour.
+- Userport code in programs fetched with HTTP GET (writes to both `$DD01` and `$DD03`) is swapped for calls into the UCI WiC64 KERNAL's jump table at `$F72C`, three bytes for three bytes; `$DD0D` reads only where they wait for the handshake.
+- WiC64 programs can't reach private addresses unless `-wic64-lan` is given. Reports firmware 2.1.2 until wic64.net's authentication is done.
+- Tested in VICE (UCI test rig, the KERNAL, a stand-in for x.wic64.net): the WiC64 team's test suite (echo, Wi-Fi info, version, POST, 128 KB extended POST, high command frequency), same results as VICE's own WiC64 emulation; the WiC64 launcher and portal load and start (8 and 35 userport accesses swapped). The real portal pages weren't reachable from the test machine.
