@@ -19,3 +19,5 @@
 - [ ] WiC64 on hardware: C64 Ultimate and U64 Elite II, the real portal at x.wic64.net
 - [ ] WiC64 user authentication (`%auth`, GET_AUTH), then report firmware 2.2.0
 - [ ] Deploy the WiC64 route to Heroku
+- [x] Song lengths from HVSC's Songlengths.md5 (`/c64/sidlen`) and Assembly64 on the allowlist, for UltiBox (1.5.0)
+- [ ] Deploy 1.5.0 to Heroku and try UltiBox's search from a C64 Ultimate

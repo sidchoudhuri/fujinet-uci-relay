@@ -27,7 +27,7 @@ import (
 	"time"
 )
 
-const version = "1.4.0"
+const version = "1.5.0"
 
 // Path form of a request: /r/https/host/path
 const pathPrefix = "/r/"
@@ -41,6 +41,7 @@ var defaultAllow = []string{
 	"chess.rogersm.net",   // Chess
 	"api.open-notify.org", // ISS tracker
 	"apod.nasa.gov",       // Astronomy Picture of the Day
+	"hackerswithstyle.se", // Assembly64 (UltiBox's search and downloads)
 }
 
 // Headers that belong to one connection and are not passed on.
@@ -51,6 +52,7 @@ var hopHeaders = []string{
 
 type relay struct {
 	apod     *apodService
+	sidlen   *sidlenService
 	wic64    *wic64Service
 	allow    []string
 	allowAny bool
@@ -87,6 +89,12 @@ func (rl *relay) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Services of the relay's own, for the C64
 	if r.URL.Host == "" && (r.URL.Path == "/c64/apod" || r.URL.Path == "/c64/apod/text") {
 		status, target = rl.apod.ServeHTTP(w, r)
+		return
+	}
+
+	// Song lengths for UltiBox
+	if r.URL.Host == "" && r.URL.Path == sidlenPath {
+		status, target = rl.sidlen.ServeHTTP(w, r)
 		return
 	}
 
@@ -231,6 +239,7 @@ func main() {
 
 	rl := &relay{
 		apod:     newAPOD(),
+		sidlen:   newSidlen(),
 		wic64:    newWiC64(),
 		allow:    append([]string{}, defaultAllow...),
 		allowAny: *allowAny,

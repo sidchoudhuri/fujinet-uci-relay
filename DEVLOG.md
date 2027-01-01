@@ -53,3 +53,8 @@
 - Userport code in programs fetched with HTTP GET (writes to both `$DD01` and `$DD03`) is swapped for calls into the UCI WiC64 KERNAL's jump table at `$F72C`, three bytes for three bytes; `$DD0D` reads only where they wait for the handshake.
 - WiC64 programs can't reach private addresses unless `-wic64-lan` is given. Reports firmware 2.1.2 until wic64.net's authentication is done.
 - Tested in VICE (UCI test rig, the KERNAL, a stand-in for x.wic64.net): the WiC64 team's test suite (echo, Wi-Fi info, version, POST, 128 KB extended POST, high command frequency), same results as VICE's own WiC64 emulation; the WiC64 launcher and portal load and start (8 and 35 userport accesses swapped). The real portal pages weren't reachable from the test machine.
+
+## 1.5.0 (2026-12-31)
+- Song lengths: `POST /c64/sidlen` (the .sid file as the body) or `GET /c64/sidlen?md5=` answers with the tune's lengths from HVSC's `Songlengths.md5` (`m:ss m:ss ...`, rounded up), or a 404. The file is fetched from an HVSC mirror (`SONGLENGTHS_URL` to choose another) on first use and once a day.
+- Assembly64 (`hackerswithstyle.se`) is on the default allowlist, for UltiBox's search and downloads; its `client-id` header is passed on like any other.
+- Tested here with a local Songlengths.md5 (a tune in it, one not) and, from UltiBox on the Ultimate's firmware in an emulator, against a stand-in for the relay. The HVSC mirrors and Assembly64 couldn't be reached from the test machine.

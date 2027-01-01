@@ -113,6 +113,15 @@ The picture reply: the date (10 bytes), `i` picture / `v` video thumbnail / `-` 
 
 It uses NASA's API: set `NASA_API_KEY` to a free key from [api.nasa.gov](https://api.nasa.gov) (Heroku: Settings, Config Vars). Without it, `DEMO_KEY` is used, which NASA limits to a few requests an hour. NASA's API is down now and then, sometimes for days; then the relay reads APOD's pages on science.nasa.gov instead: today's from `/apod/`, other days found through the archive page and each day's links to the day before (YouTube videos give their thumbnail; other videos give the text only). The key is kept out of the log and of error replies.
 
+## Song lengths for C64 players
+
+```
+POST /c64/sidlen HTTP/1.0      the .sid file as the body
+GET  /c64/sidlen?md5=<md5>
+```
+
+The relay looks the tune up in HVSC's `Songlengths.md5` by the MD5 of the whole file and answers with each song's length, rounded up to whole seconds, on one line: `0:06 1:14 0:59` (CR LF after it). A tune HVSC doesn't have gets a 404 with no body. The file (about 3 MB) is fetched from an HVSC mirror on the first request and again once a day; `SONGLENGTHS_URL` sets another place to get it from. UltiBox uses this for tunes it plays from the network.
+
 ## WiC64 for the C64 Ultimate
 
 The relay can also stand in for a WiC64, so WiC64 programs and the WiC64 portal run on a C64 Ultimate, Ultimate 64 or Ultimate-II+ with no WiC64 and no firmware changes. It works with the UCI WiC64 KERNAL (the `uci` branch of [sidchoudhuri/wic64-library](https://github.com/sidchoudhuri/wic64-library/tree/uci)), which sends each WiC64 request through the Command Interface:
@@ -133,6 +142,7 @@ WiC64 programs can fetch any public address, but not private ones (the relay's o
 ## Programs that use it
 
 - **ISS tracker and APOD** for the C64 Ultimate: the `c64u-iss-apod` branch of [sidchoudhuri/fujinet-apps](https://github.com/sidchoudhuri/fujinet-apps/tree/c64u-iss-apod/iss-apod).
+- **UltiBox** (SID player for the C64 Ultimate): searches and downloads from Assembly64 through `/r/https/hackerswithstyle.se/...`, and gets song lengths from `/c64/sidlen`.
 - **5 Card Stud** for the C64 Ultimate: the `c64u` branch of [sidchoudhuri/fujinet-apps](https://github.com/sidchoudhuri/fujinet-apps/tree/c64u/5cardstud) (`make TARGETS=c64 C64U=1`).
 
 A program that uses it sends `/r/scheme/host/path` with the relay's name in `Host` (works everywhere, Heroku included), or the full URL in the request line with the server's name in `Host`. 5 Card Stud sends the path form first and falls back to the full URL on a 404, so it also works straight with a game server that takes plain HTTP. The same request also works sent straight to a game server that takes plain HTTP, such as a local copy of the 5 Card Stud server, which uses only the path.
