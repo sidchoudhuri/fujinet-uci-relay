@@ -26,6 +26,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"crypto/tls"
 	"encoding/hex"
 	"errors"
@@ -48,7 +49,7 @@ const wic64Prefix = "/wic64/"
 // WiC64 team's user authentication, which this relay doesn't do yet.
 var wic64Version = [4]byte{2, 1, 2, 0}
 
-const wic64VersionString = "2.1.2 (fujinet-uci-relay)"
+const wic64VersionString = "2.1.2" // as the firmware reports it: programs put it in addresses
 
 const wic64DefaultServer = "http://x.wic64.net/prg/"
 
@@ -185,6 +186,7 @@ type w64Request struct {
 	cmd      byte
 	payload  []byte
 	mac      string // 12 hex digits
+	url      string // for the debug log
 	clientIP string // the Ultimate's address, as the relay sees it
 
 	code     byte
@@ -255,11 +257,86 @@ func (s *wic64Service) ServeHTTP(w http.ResponseWriter, r *http.Request) (int, s
 	ss.mu.Unlock()
 
 	body := q.encode()
+	if wic64Log {
+		q.logDetail(body)
+	}
 	w.Header().Set("Content-Type", "application/octet-stream")
 	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	w.WriteHeader(http.StatusOK)
 	w.Write(body)
 	return http.StatusOK, fmt.Sprintf("wic64 %c $%02x (%d bytes) -> %d, %d bytes", q.proto, q.cmd, len(q.payload), q.code, len(body))
+}
+
+// Set by -wic64-log or WIC64_LOG=1: log each request's address and the start
+// of its reply. Addresses can hold the WiC64 session token: for debugging only.
+var wic64Log bool
+
+func (q *w64Request) logDetail(body []byte) {
+	what := redactLogin(q.url)
+	if what == "" && len(q.payload) > 0 {
+		n := len(q.payload)
+		if n > 32 {
+			n = 32
+		}
+		what = fmt.Sprintf("payload %x", q.payload[:n])
+	}
+	n := len(body)
+	if n > 48 {
+		n = 48
+	}
+	log.Printf("wic64 log: %c $%02x %s -> %q", q.proto, q.cmd, what, body[:n])
+}
+
+// Programs already unpacked, by their contents: unpacking takes a moment
+var crunchedCache = struct {
+	sync.Mutex
+	m map[[32]byte]crunchedResult
+}{m: map[[32]byte]crunchedResult{}}
+
+type crunchedResult struct {
+	prg []byte
+	n   int
+	err error
+}
+
+func crunchedPatch(prg []byte) ([]byte, int, error) {
+	if _, ok := basicSys(prg); !ok {
+		return nil, 0, nil // not a program started with SYS: nothing to try
+	}
+	key := sha256.Sum256(prg)
+	crunchedCache.Lock()
+	r, ok := crunchedCache.m[key]
+	crunchedCache.Unlock()
+	if !ok {
+		r.prg, r.n, r.err = patchCrunched(prg)
+		crunchedCache.Lock()
+		if len(crunchedCache.m) > 200 {
+			crunchedCache.m = map[[32]byte]crunchedResult{}
+		}
+		crunchedCache.m[key] = r
+		crunchedCache.Unlock()
+	}
+	return r.prg, r.n, r.err
+}
+
+// Login and account requests carry the password in the address (wic64.net's
+// um.php puts it, hex-encoded, in parameter 3): keep only the parameter names
+func redactLogin(u string) string {
+	base, query, ok := strings.Cut(u, "?")
+	if !ok {
+		return u
+	}
+	lower := strings.ToLower(base)
+	account := strings.HasSuffix(lower, "um.php")
+	parts := strings.Split(query, "&")
+	for i, p := range parts {
+		name, _, _ := strings.Cut(p, "=")
+		n := strings.ToLower(name)
+		if account || strings.Contains(n, "pass") || strings.Contains(n, "pw") || strings.Contains(n, "auth") || strings.Contains(n, "token") {
+			parts[i] = name + "=…"
+		}
+	}
+	return base + "?" + strings.Join(parts, "&")
 }
 
 // What the C64 reads: a dummy byte, the response header and the payload
@@ -303,6 +380,10 @@ func (s *wic64Service) execute(ss *w64Session, q *w64Request) {
 		s.httpGet(ss, q)
 	case w64HTTPPostURL:
 		u, msg := ss.expand(q, string(q.payload), false)
+		q.url = u
+		if msg != "" {
+			q.url = string(bytes.TrimRight(q.payload, "\x00")) + " (" + msg + ")"
+		}
 		if msg != "" {
 			q.failLegacy(w64Client, msg, "!0")
 			return
@@ -449,7 +530,9 @@ func (s *wic64Service) userAgent(q *w64Request) string {
 
 func (s *wic64Service) httpGet(ss *w64Session, q *w64Request) {
 	u, msg := ss.expand(q, string(q.payload), q.cmd == w64HTTPGetEncoded)
+	q.url = u
 	if msg != "" {
+		q.url = string(bytes.TrimRight(q.payload, "\x00")) + " (" + msg + ")"
 		q.failLegacy(w64Client, msg, "!0")
 		return
 	}
@@ -474,9 +557,17 @@ func (s *wic64Service) httpGet(ss *w64Session, q *w64Request) {
 			}
 		}
 	}
-	if patched, n := patchUserport(q.response); n > 0 {
+	if patched, n := patchUserportFile(q.response); n > 0 {
 		log.Printf("wic64: %s: swapped %d userport accesses for the Command Interface", u, n)
 		q.response = patched
+	} else if patched, n, err := crunchedPatch(q.response); n > 0 {
+		log.Printf("wic64: %s: crunched; swapped %d userport accesses after unpacking", u, n)
+		q.response = patched
+		if q.isLegacy() && q.reported > 0 {
+			q.reported = len(patched) - 2
+		}
+	} else if err != nil && wic64Log {
+		log.Printf("wic64 log: %s: not patched: %v", redactLogin(u), err)
 	}
 }
 

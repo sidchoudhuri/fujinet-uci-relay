@@ -93,6 +93,7 @@ The relay listens on Heroku's `PORT`, and logs each C64's address from `X-Forwar
 -allow-any           relay to any host (only on a network you trust)
 -timeout 10s         time allowed for each request
 -wic64-lan           let WiC64 programs reach private addresses (only on a network you trust)
+-wic64-log           log each WiC64 request's address and the start of its reply (also WIC64_LOG=1)
 -version             print the version
 ```
 
@@ -126,9 +127,13 @@ Content-Length: <payload size>
 
 The reply's body is what the C64 would read from a WiC64 on the userport: a dummy byte, the response header and the payload. Commands follow the WiC64 firmware ([WiC64-Team/wic64-firmware](https://github.com/WiC64-Team/wic64-firmware)), in the legacy (`W`), standard (`R`) and extended (`E`) protocols: HTTP GET and POST (HTTPS too), TCP, version, time and timezone, server, status messages. Wi-Fi commands answer as if connected. Settings and the TCP connection are kept per Ultimate, by its MAC address, for an hour.
 
-Programs fetched with HTTP GET that talk to the userport have that code swapped for calls into the KERNAL as they pass through, so the WiC64 portal and the programs it loads run as they are. It reports WiC64 firmware 2.1.2: from 2.2.0, wic64.net expects its user authentication, which isn't done yet.
+Programs fetched with HTTP GET that talk to the userport have that code swapped for calls into the KERNAL as they pass through, so the WiC64 portal and the programs it loads run as they are. Crunched (packed) programs are handled too: their userport code only exists once they've unpacked themselves, so the relay runs the unpacker in a small 6502 emulator (C64 memory layout, no ROMs or chips), finds the userport code in what it unpacks, and changes the program so that its unpacker's last jump goes through a short patcher that makes the swaps before the program starts. The changed program is unpacked again in the emulator and only sent if it arrives at the same place with the swaps made; otherwise the program passes through as it is. Results are kept by the file's contents. A second program carried inside one as data (often crunched, started later) is left alone, so it isn't corrupted. If that second program uses the WiC64 library, its wic64_execute is replaced by a stand-in that switches the KERNAL on for each request, so it works even with the KERNAL switched off (Larry's game, for its speech); interrupts are paused while a request runs.
+
+It reports WiC64 firmware 2.1.2: from 2.2.0, wic64.net expects its user authentication, which isn't done yet.
 
 WiC64 programs can fetch any public address, but not private ones (the relay's own network) unless the relay runs with `-wic64-lan`.
+
+To see what a WiC64 program asks for, turn on `-wic64-log` (on Heroku: `heroku config:set WIC64_LOG=1`, and `heroku config:unset WIC64_LOG` after). Each request then also logs its address (or the start of its payload), the start of the reply, and why a program wasn't patched. Login parameters are blanked. Addresses can hold the WiC64 session token, so leave it off otherwise.
 
 ## Programs that use it
 
